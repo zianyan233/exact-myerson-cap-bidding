@@ -1,0 +1,9 @@
+Two bids, two rounds | static=1235/6144 utility=41/192 regret/T=-77/6144 revenue/T=9/64 excess/T=1/64
+Two-bid benchmarks | Stackelberg=63/512 Myerson=1/8 swap/T=179/6144 linearized/T=9/64
+Three bids, no overbidding | static=5/32 utility=31/192 regret/T=-1/192 revenue/T=25/96 excess/T=1/96
+Individual-round cap | dual=1/9 cuts=1/3,2/3 cap=1/4 utility=5/36 optimum=9/64 regret/T=1/576
+Constant reserve 1/2 | exact minimum regret/T at revenue x: 2*(x-1/4)^2
+Rank bands | priors=2 sample_size=8 simplex_points=45 reserve/comparator/iterate checks=12150
+Prod wealth | reserve paths=243 depth=5 all prefixes checked
+Startup funding | exact stopped-prefix inequalities=936
+All exact certificates passed.

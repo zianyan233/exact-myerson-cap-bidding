@@ -1,0 +1,23 @@
+{
+  "title": "Exact Horizon-Free Myerson Revenue Caps and Regret Separations in Strategically Robust Bidding",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "A single bidder with an unknown value distribution can cap expected cumulative revenue at the Myerson benchmark at every deterministic horizon. The preprint proves the cap, its sharp coefficient, and exact regret separations for individual rounds and small bid grids. The accompanying Lean and Python certificates verify the finite algebra.",
+  "creators": [
+    {
+      "name": "Wang, Yuanhongde",
+      "orcid": "0009-0002-0915-1481"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "language": "eng",
+  "keywords": [
+    "cs.GT",
+    "first-price auctions",
+    "strategic robustness",
+    "external pseudo-regret",
+    "Myerson revenue"
+  ],
+  "notes": "The preprint is licensed under CC BY 4.0. The accompanying verification code is licensed under MIT."
+}

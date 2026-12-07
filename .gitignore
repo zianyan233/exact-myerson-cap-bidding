@@ -1,0 +1,7 @@
+.build/
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+__pycache__/

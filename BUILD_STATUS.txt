@@ -1,0 +1,43 @@
+Exact Horizon-Free Myerson Revenue Caps and Regret Separations in Strategically Robust Bidding
+Local preprint build, 7 December 2026
+Author: Yuanhongde Wang (ORCID 0009-0002-0915-1481)
+
+PAPER — PASS
+The requested pdfLaTeX / BibTeX / pdfLaTeX / pdfLaTeX sequence exited 0.
+Final repeat build: 0 errors, 0 warnings across all four invocations,
+0 undefined references or citations, 0 overfull or underfull boxes.
+TeX Live 2023/Debian, pdfTeX 1.40.25, BibTeX 0.99d.
+The PDF opens, contains 10 pages, and links to the author's ORCID and
+the versioned source paper. PDF SHA-256 for this build:
+55a3200c396bb20f337df556bd3a6669ae877853ba78e9fc99e52696edc39dad
+
+LEAN — PASS
+PATH="$HOME/.elan/bin:$PATH" lake --dir "$HOME/open-math-agents/.oma/formal-conjectures" env lean lean/ExactMyersonCapBidding.lean
+Exit 0 with 0 warnings and 0 sorry. Lean 4.33.1, Mathlib v4.33.1
+(commit 0df444a360eaa60ab8c11dca51a86af692955474).
+All 13 theorems have #print axioms reports. Each lists exactly
+[propext, Classical.choice, Quot.sound]. The repeated run matched
+lean/verification.log byte-for-byte. The external Lake environment
+was mounted read-only for verification.
+
+PYTHON — PASS
+With Bash pipefail enabled:
+OPENBLAS_NUM_THREADS=1 python3 -B scripts/verify.py | diff -u scripts/results.txt -
+Verifier and diff exited 0. Python 3.12.3, standard library only.
+Output matched all 698 bytes of the recorded probe output.
+SHA-256: 7cb388c273914e180d53f6a84fa87c221a70372b80b55621c121c79395b7de70
+
+SCOPE
+The manuscript proves the unknown-prior cumulative expectation theorem,
+the simultaneous finite-epoch bound on integrated payments, and sharpness.
+Lean checks the rational frontier and separation algebra, including the
+pointwise and weighted two-bid cap. Python integrates the actual payoff
+menus and tests the finite rank-band, wealth and waiting-time examples.
+
+METADATA — PASS
+Source v2 author record checked at https://arxiv.org/abs/2602.12253v2
+Yang Cai, Haipeng Luo, Chen-Yu Wei, Weiqiang Zheng.
+CITATION.cff validated against the official CFF 1.2.0 JSON schema.
+Zenodo metadata parsed and checked for publication/preprint, cc-by-4.0,
+the manuscript title, and the author ORCID. DOI pending.
+Code license MIT. Paper license CC BY 4.0. Correspondence is a local draft.

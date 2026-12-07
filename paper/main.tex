@@ -1,0 +1,305 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.08in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Exact Horizon-Free Myerson Revenue Caps and Regret Separations in Strategically Robust Bidding},
+  pdfauthor={Yuanhongde Wang},pdfsubject={Computer Science and Game Theory (cs.GT)}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Reg}{\operatorname{Reg}}
+\newcommand{\Myer}{\operatorname{Myer}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\raggedbottom
+\title{Exact Horizon-Free Myerson Revenue Caps and Regret Separations in Strategically Robust Bidding}
+\author{Yuanhongde Wang\thanks{Generative AI assisted in drafting the manuscript, developing the proofs from a research probe and preparing the verification code. Lean checks the finite algebra and Python independently evaluates the rational auction examples. The distribution-free theorem is proved analytically in Section~\ref{sec:cap}.}\\[-1pt]
+\small\href{https://orcid.org/0009-0002-0915-1481}{ORCID 0009-0002-0915-1481}}
+\date{7 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A bidder who learns her value distribution from play can keep a strategic seller's expected cumulative revenue at or below the single-buyer Myerson benchmark at every deterministic horizon. In a repeated first-price auction with $K+1$ bids and full reserve feedback, the same bidder has external pseudo-regret of order $\sqrt{T\log((K+1)(T+1))}$ and never overbids. The construction uses opposite ends of an empirical quantile band to choose bids and update weights. An initial sequence of zero bids covers the cost of initialization and exceptional sample paths. The revenue coefficient is sharp. Imposing the cap separately on each round instead has an exact regret cost of $T/576$ in a three-bid uniform market. Finally, a two-bid, two-round auction exceeds Myerson revenue by $1/64$ per round while external pseudo-regret is $-77/6144$ per round. Requiring bids below or equal to value raises the minimum alphabet for this separation to three.
+\end{abstract}
+
+\section{Introduction}
+In a one-buyer auction the seller can earn the monopoly posted-price revenue from a buyer who best responds to a committed mechanism. Repeated interaction allows the seller to influence a learning buyer through earlier reserves. For a bidder who competes with the best fixed bidding rule, how much additional revenue must one allow the seller during learning?
+
+Cai, Luo, Wei and Zheng~\cite{clwz} relate revenue above the monopoly benchmark to linearized regret against a single comparator, the zero bid. Their Corollary~2 gives a constant additive revenue allowance with a known prior. Their Theorem~5 learns an unknown prior with a confidence-dependent additive estimation term. We obtain a zero additive allowance in expectation even with an unknown prior. The distinction between cumulative and individual-round constraints is material. In a stationary market the seller can test the bidder's willingness to pay by deviating on a single round. An exact individual-round constraint then forces the bidder away from her utility-maximizing rule by a calculable amount.
+
+\paragraph{Model.}
+Let $K\ge1$, $b_j=j\varepsilon$ for $0\le j\le K$, and $0<\varepsilon\le1/K$. Values $V_t$ are i.i.d. with an unknown absolutely continuous CDF $F$ on $[0,1]$. The bidder chooses a measurable rule $s_t$ mapping values to the grid using past information, and submits $s_t(V_t)$. A simultaneous reserve $h_t$ on the same grid may use past bids, rules, reserves and even past values. Fresh values are independent of this history and the seller's current randomization. Private randomization, when used, is independent across players given the history. The bid wins ties, the winner pays her bid, and the seller reveals the reserve after the round. For an independent $V\sim F$ write
+\[
+ U_F(s,h)=\E[(V-s(V))\ind_{\{s(V)\ge h\}}],\qquad
+ R_F(s,h)=\E[s(V)\ind_{\{s(V)\ge h\}}].
+\]
+Define the integrated payment $X_T=\sum_{t=1}^T R_F(s_t,h_t)$. It is random through the histories and reserves. Its expectation is the expected sum of actual payments by iterated expectation. The benchmark $M=\Myer(F)=\max_{0\le z\le1} z(1-F(z))$ permits any posted price~\cite{myerson}. We use the external pseudo-regret of~\cite{clwz},
+\begin{equation}
+ \Reg_T=\max_s \sum_{t=1}^T \E\big[U_F(s,h_t)-U_F(s_t,h_t)\big].
+ \label{eq:reg}
+\end{equation}
+The comparator uses one fixed measurable value-to-bid map on the reserves generated in play. A regret guarantee bounds this quantity from above, so a bidder may outperform its comparator by a linear amount. The maximum is attained by selecting at each value the best of the finitely many bid payoff lines for the time-averaged reserve law. Bidding above value is allowed unless specified.
+
+\begin{theorem}[Exact cumulative cap]\label{thm:main}
+For each grid there is one horizon-free bidder, independent of $F$, such that for every allowed seller and every integer $T\ge1$,
+\[
+ \E X_T\le T\Myer(F),\qquad
+ \Reg_T\le C\sqrt{T\log((K+1)(T+1))}
+\]
+for a universal constant $C$. Its bidding rules are deterministic given the history, nondecreasing, left-continuous, and satisfy $s_t(v)\le v$. The coefficient $1$ of $T\Myer(F)$ is sharp, even for two bids and a known uniform prior.
+\end{theorem}
+
+\paragraph{Other results.}
+Theorem~\ref{thm:round} determines the minimum regret under individual-round revenue caps in a three-bid market. Theorem~\ref{thm:sep} gives the smallest bid alphabets and horizons on which negative external pseudo-regret coexists with revenue above $M$. Table~\ref{tab:gaps} records the two witnesses. We also compute the swap and linearized regrets on the same two-bid path.
+
+\paragraph{Related work.}
+Braverman et al.~\cite{braverman} study how a seller can exploit learning buyers, including under decreasing reserves. Kumar, Schneider and Sivan~\cite{kss} introduce the monotone quantile formulation for learning to bid in first-price auctions. Cai et al.~\cite{clwz} obtain black-box reductions to online linear optimization and give a three-bid negative-regret example in their Theorem~3 and Appendix~B. Zhao~\cite{zhao} studies quantile gradient feedback for multiple bidders and varying auction formats with known value distributions. Our construction concerns a single buyer with full feedback. Deng, Schneider and Sivan~\cite{deng} study commitment and swap regret in finite normal-form games. Here the buyer's actions in the stage game are bidding rules, so even a binary bid grid supplies infinitely many actions.
+
+\section{Learning an unknown prior with an exact cap}\label{sec:cap}
+
+\subsection{Bidding probabilities and thresholds}
+Let $q$ be a probability vector on the bids, $p_i=\sum_{j\ge i}q_j$, and $Q(u)=\inf\{z\in[0,1]:F(z)\ge u\}$ with $Q(0)=0$. At reserve $b_i$ the increasing rearrangement of a rule with probabilities $q$ has expected utility and revenue
+\begin{align}
+ U_Q(q,i)&=\int_{1-p_i}^1 Q(u)\,du-C_i(q),\nonumber\\
+ C_i(q)&=\sum_{j\ge i}b_jq_j=b_i p_i+\sum_{j>i}(b_j-b_{j-1})p_j.\label{eq:tail}
+\end{align}
+Indeed, assigning bid $b_j$ to its ordered interval of quantile ranks preserves payments at every reserve. For a winning set of mass $p_i$, its value integral is maximized by the upper $p_i$ tail. This follows by exchanging any mass below the cutoff for equal mass above it. Continuity of $F$ makes $F(V)$ uniform and implements all these nested sets with a single rule, including for priors with gaps. Consequently $U_Q(q,i)$ dominates the utility of the original rule for all $i$.
+
+In the known-prior formulation, the marginal value of increasing the winning tail is $Q(1-p_i)$. The corresponding linear feedback has coordinates $\ind_{\{j\ge i\}}(Q(1-p_i)-b_j)$. Adding its $q$-average to the payment cancels the cost in~\eqref{eq:tail}, leaving $p_i Q(1-p_i)\le M$. This uses $F(Q(u))=u$ for $0<u\le1$ and the convention at zero. The unknown-prior construction preserves the direction of this inequality twice, in the bid thresholds and in the feedback.
+
+\subsection{One epoch}
+Fix an epoch length $N$. Choose
+\begin{gather}
+ r=1/N,\quad a=r/2,\quad \delta_0=(2KN)^{-1},\quad
+ D=\log(8K(N+1)^2),\quad
+ \eta=\min\{1/2,\sqrt{D/N}\}. \label{eq:params}
+\end{gather}
+Use $\delta=\delta_0$ by default. The confidence calculation also permits $0<\delta\le\delta_0$. At the beginning of the epoch reset the history used by the bidder. Define $\tau$ as the first local round with $V_t\ge r$, or $\infty$ if none occurs. Bid zero up to and including $\tau$. On the next round start weights at $w_0=1$, $w_j=\eta a/K$ for $j>0$.
+
+At an active round with $n\ge1$ previous values in the epoch, form the empirical CDF $F_n$ from \emph{all} those values, including the waiting rounds. Write $Q_n$ for its generalized inverse, $Q_n(0)=0$, and put
+\begin{align*}
+ e_n &= \min\{1,\sqrt{\log(2N/\delta)/(2n)}\},\qquad
+ L(u)=Q_n((u-e_n)_+),\\
+ H(u)&=
+ \begin{cases}Q_n(u+e_n),&u+e_n\le1,\\1,&u+e_n>1.\end{cases}
+\end{align*}
+Normalize the weights to $q_j=w_j/\sum_k w_k$ and compute the tails $p_j$. At value $v$, submit the highest positive bid satisfying $v>\max\{H(1-p_j),b_j\}$, with default bid zero. The thresholds increase weakly in $j$, and their strict comparison to $v$ chooses the lower bid at a cutoff. Upon observing reserve $b_i$ set
+\begin{equation}
+ g_j=\ind_{\{j\ge i\}}\big(L(1-p_i)-b_j\big),\qquad
+ w_j\gets w_j(1+\eta g_j).\label{eq:update}
+\end{equation}
+Thus the bidder has a full feedback vector using only preceding values and the revealed reserve. All weights stay positive. In particular $g_0=0$ even at reserve zero, since then $p_0=1$ and $L(0)=0$.
+
+\subsection{Two one-sided estimates}
+Let $E$ be the event that $\|F_n-F\|_\infty\le e_n$ for all $1\le n<N$ in the epoch. The Dvoretzky--Kiefer--Wolfowitz inequality with Massart's constant~\cite{massart} bounds a single failure probability by $2\exp(-2ne_n^2)$ when $e_n<1$. At radius one the bound on the CDF holds surely. The union bound gives $\Prob(E^c)\le\delta$, also conditional on any initial epoch history. This argument uses the entire i.i.d. sample sequence before imposing the activation condition.
+
+\begin{lemma}\label{lem:bands}
+On $E$, at every active round, with $e=e_n$, for $0\le u\le1$,
+\[
+ Q((u-2e)_+)\le L(u)\le Q(u),\qquad
+ u\le F(H(u))\le\min\{1,u+2e\}.
+\]
+\end{lemma}
+\begin{proof}
+For $u>e$, $F_n(Q(u))\ge u-e$, while $F(Q_n(u-e))\ge u-2e$. Taking generalized inverses and using the zero extension gives the first pair. For $u\le e$ it follows from $L(u)=0$. For $y=u+e\le1$, $F_n(Q_n(y))\ge y$, and $F_n$ is at most $y$ to the left of $Q_n(y)$. Comparing both sides with $F$ and using its continuity bounds $F(Q_n(y))$ between $y-e$ and $y+e$. If $u+e>1$, then $F(H(u))=1$.
+\end{proof}
+
+\begin{lemma}\label{lem:transfer}
+On $E$, let $s$ be the active rule at the current weights. For every reserve $b_i$ and every simplex point $x$,
+\begin{align}
+ R_F(s,b_i)+\ip{q}{g}&\le M,\label{eq:revenue}\\
+ U_Q(x,i)-U_F(s,b_i)&\le \ip{g}{x-q}+4e_n.\label{eq:utility}
+\end{align}
+\end{lemma}
+\begin{proof}
+Temporarily use the thresholds $H(1-p_j)$ without value clipping. For $j\ge1$, the actual tail at bid $b_j$ is $1-F(H(1-p_j))$, between $p_j-2e_n$ and $p_j$. The zeroth tail stays one. The coefficients in~\eqref{eq:tail} are nonnegative, so the payment is at most $C_i(q)$. Clipping can only lower the payment. Whenever it changes a bid, the discarded bid is at least the value and the replacement is at most the value. The original utility was at most zero, and the new utility is nonnegative. Therefore
+\[
+ R_F(s,b_i)+\ip{q}{g}\le C_i(q)+\ip{q}{g}
+ =p_iL(1-p_i)\le p_i Q(1-p_i)\le M .
+\]
+Before clipping, the winning set is still a top interval. Compared with the ideal rule it loses at most $2e_n$ in mass and hence in expected value, and its payment falls weakly. Thus $U_F(s,b_i)\ge U_Q(q,i)-2e_n$.
+
+Write $U_L$ for~\eqref{eq:tail} with $L$ in the integral. Lemma~\ref{lem:bands} and monotonicity give, for every $x$,
+\[
+ 0\le U_Q(x,i)-U_L(x,i)
+ \le\int_0^1\big(Q(u)-Q((u-2e_n)_+)\big)\,du\le 2e_n.
+\]
+The final integral telescopes to an integral over the uppermost interval of length at most $2e_n$, since $Q(0)=0$ and $Q\le1$. For $A(p)=\int_{1-p}^1 L(u)\,du$, monotonicity gives $A(p')-A(p)\le (p'-p)L(1-p)$ by integrating on either side of the cutoff. This holds at jumps and endpoints. Subtracting the linear payment yields $U_L(x,i)-U_L(q,i)\le\ip{g}{x-q}$. The two utility comparisons give~\eqref{eq:utility}.
+\end{proof}
+
+\subsection{Paying for an active prefix}
+Write $W=\sum_j w_j$ and $y=\ip{q}{g}$. The update~\eqref{eq:update} gives $W'=W(1+\eta y)$. Since $w_0=1$ always, $W_{\rm end}\ge1$ for every active prefix. The initial wealth is $1+\eta a$. Applying $\log(1+z)\le z$ and summing gives
+\begin{equation}
+ \sum_{\rm active} y\ge\eta^{-1}\log\frac{W_{\rm end}}{1+\eta a}\ge-a.
+ \label{eq:wealth}
+\end{equation}
+Favoring the zero comparator in the initial weights is a Prod-type construction~\cite{prod,clwz}. For any $j>0$, $|\eta g_j|\le1/2$. Apply $\log(1+z)\ge z-z^2$ to coordinate $j$, use $w_{j,\rm end}\le W_{\rm end}$, and apply the upper log bound to total wealth. This gives
+\begin{equation}
+ \sum_{\rm active}(g_j-y)\le
+ B_N:=\eta N+\eta^{-1}\log\frac{(1+\eta a)K}{\eta a}.
+ \label{eq:experts}
+\end{equation}
+The same bound holds for $j=0$ by~\eqref{eq:wealth}, since $B_N\ge a$. Taking a convex combination proves the bound for $\sum_{\rm active}\ip{g}{x-q}$ for every $x$. Both wealth bounds hold on every path and for every prefix of the active rounds.
+
+\begin{proposition}[Epoch prefixes]\label{prop:epoch}
+In an epoch of length $N$ with $0<\delta\le\delta_0$, each deterministic prefix $1\le m\le N$ satisfies $\E X_m\le mM$. On one event of probability at least $1-\delta$, simultaneously for all these prefixes,
+\begin{equation}
+ X_m\le (m-A_m)M+a\ind_{\{\tau<m\}}\le mM+\frac1{2N},
+ \qquad A_m=\min\{m,\tau\}.
+ \label{eq:hp}
+\end{equation}
+Here $X_m$ and $A_m$ count integrated payments and waiting rounds from the epoch start. The same assertions hold conditionally on its initial history.
+\end{proposition}
+\begin{proof}
+On $E$, sum~\eqref{eq:revenue} over the active prefix and apply~\eqref{eq:wealth}. A prefix ending during the wait has zero payment. This proves~\eqref{eq:hp}.
+
+For the expectation, two uniform estimates matter when $M$ may be arbitrarily small. First, with $p=\Prob(V\ge r)$,
+\begin{equation}
+ \E A_m=\sum_{j=0}^{m-1}(1-p)^j,\qquad
+ p\E A_m=\Prob(\tau\le m),\qquad M\ge rp. \label{eq:waiting}
+\end{equation}
+The activation round itself is included in the wait. Second, on any history a conservative rule $s(v)\le v$ satisfies
+\begin{equation}
+ R_F(s,h)\le \E s(V)\le
+ \sum_{j=1}^K(b_j-b_{j-1})\Prob(V\ge b_j)
+ \le M\sum_{j=1}^K\frac1j\le KM.\label{eq:harmonic}
+\end{equation}
+The first sum bounds the expectation by expanding $s(V)$ in bid increments. Continuity of $F$ identifies each $b_j\Prob(V\ge b_j)$ with a posted-price revenue.
+
+On $E^c$, \eqref{eq:harmonic} bounds $X_m$ by $mKM$. The first bound on the right in~\eqref{eq:hp} is nonnegative on every path, so
+\[
+ \E X_m\le M(m-\E A_m)+a\Prob(\tau<m)+\delta mKM .
+\]
+Equation~\eqref{eq:waiting} gives $a\Prob(\tau<m)\le M\E A_m/2$. The remaining term satisfies $\delta mKM\le M/2\le M\E A_m/2$, since $A_m\ge1$. This proves the exact cap. All bounds on paths concern $R_F$, already integrated against a fresh independent value. The tower property is used only after taking the outer expectation, so future samples in $E$ never condition the current value in a payoff integral.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix a comparator $s$ with bid probabilities $x$. On $E$, its gain over any active prefix is at most $B_N+4\sum_{n=1}^{N-1}e_n$ by the rearrangement, \eqref{eq:utility} and~\eqref{eq:experts}. On $E^c$ the gain on active rounds is at most $N$, since the bidder's utility is nonnegative. On a waiting round the comparator gains at most $\E V$ over the zero bid. The event of still waiting is determined before the fresh draw. Since $\E V\le r+p$, the expected total waiting gain is at most $rN+p\E A_m\le2$, including the case $p=0$. Using $\sum_{n<N} n^{-1/2}\le2\sqrt N$ gives, for every prefix,
+\begin{equation}
+ \Reg_m\le\min\left\{N,\ 2+\delta N+B_N+4\sqrt{2N\log(2N/\delta)}\right\}.
+ \label{eq:epochreg}
+\end{equation}
+Use the default $\delta_0$. Since $\eta\ge1/(2\sqrt N)$, the ratio inside the logarithm in~\eqref{eq:experts} is $K(1+2N/\eta)\le 8K(N+1)^2$. For $D\le N/4$ one gets $B_N\le 2\sqrt{ND}$. For $D>N/4$ use $N\le2\sqrt{ND}$ in~\eqref{eq:epochreg}. Also $\log(2N/\delta_0)=\log(4KN^2)\le D$. The epoch regret bound is therefore $O(\sqrt{ND})$ uniformly in the prefix and initial history.
+
+Run successive epochs of lengths $1,2,4,\ldots$. At time $T$ the last epoch to have started has length at most $T$. Apply Proposition~\ref{prop:epoch} conditionally at each epoch boundary, including to the possibly incomplete final epoch. Adding the cap gives $TM$ exactly. Add the regret bounds against the \emph{same} fixed comparator and then maximize. The sum of square roots of epoch lengths is at most $\sqrt T/(1-2^{-1/2})$, and their logarithmic factors are bounded by $\log(8K(T+1)^2)$. This proves the claimed rate. Proposition~\ref{prop:sharp} proves sharpness.
+\end{proof}
+
+\section{The cost of tightening the cap}
+\begin{proposition}[Sharp coefficient]\label{prop:sharp}
+For uniform values, bids $0,1/2$ and fixed reserve $1/2$, the minimum external pseudo-regret per round at expected average revenue $x\in[0,1/2]$ is $2(x-1/4)^2$.
+\end{proposition}
+\begin{proof}
+At sale probability $q$, expected utility is largest when the top $q$ types buy. Their utility is $\int_{1-q}^1(v-1/2)\,dv=q(1-q)/2$. This is concave, so averaging over histories and rounds gives the same upper bound at the mean sale probability $q=2x$. The best fixed rule has cutoff $1/2$ and utility $1/8$. Its gain is at least $1/8-q(1-q)/2=2(x-1/4)^2$, attained by using the same top-$q$ rule throughout. Since $M=1/4$, sublinear regret forces $x\to M$. In particular, any fixed coefficient below one costs linear regret. The portion $x\le M$ of this frontier is attained without overbidding.
+\end{proof}
+
+\begin{theorem}[Individual-round cap]\label{thm:round}
+Suppose that for every seller and every $t$ a bidder guarantees $\E R_F(s_t,h_t)\le M$. For uniform values, bids $0,1/4,1/2$ and independent reserves $1/4,1/2$ with probabilities $1/3,2/3$, its external pseudo-regret is at least $T/576$. A stationary rule attains equality while satisfying the individual-round cap for every seller on this prior.
+\end{theorem}
+\begin{proof}
+For a rule $s$ let $C(s)=\E s(V)$, its unconditional mean bid. A seller who uses the stated i.i.d. reserves through $t-1$ can set $h_t=1/4$ for sure. This preserves the distribution of $s_t$ and collects every positive bid. Thus in the original market $\E C(s_t)\le1/4$ for each $t$, even though the original reserve is random. This uses an unconditional individual-round guarantee.
+
+Against the i.i.d. reserve law the expected utilities at type $v$ are
+\[
+ u_0(v)=0,\qquad u_1(v)=(v-1/4)/3,\qquad u_2(v)=v-1/2.
+\]
+At a constraint $\E C(s)\le m$, the utility of any random rule is bounded above, for any $\lambda\ge0$, by
+\begin{equation}
+ \lambda m+\int_0^1\max_{0\le j\le2}\{u_j(v)-\lambda b_j\}\,dv.
+ \label{eq:dual}
+\end{equation}
+For $0\le\lambda\le1/9$ the adjacent penalized lines cross at
+\[
+ d_1=1/4+3\lambda/4,\qquad d_2=5/8+3\lambda/8.
+\]
+They are ordered and their slopes increase. Thus the maximizing bids are $0,1/4,1/2$ successively, and the rule's cost is
+\[
+ (d_2-d_1)/4+(1-d_2)/2=(9/32)(1-\lambda).
+\]
+Choosing $m$ equal to that cost makes~\eqref{eq:dual} exact. Write $U^*(m)$ for the optimal constrained utility. Moving the two cutoffs from their values at $\lambda=0$ loses two triangles of slope differences $1/3$ and $2/3$. Equivalently one can integrate the adjacent line differences. This gives the whole local frontier
+\[
+ U^*(9/32)-U^*(m)=
+ \frac{(d_1-1/4)^2}{6}+\frac{(d_2-5/8)^2}{3}
+ =\frac{16}{9}(9/32-m)^2,\qquad 1/4\le m\le9/32.
+\]
+The unconstrained static optimum integrates to $9/64$. At $m=1/4$ the multiplier $1/9$ gives cutoffs $1/3,2/3$ and utility $5/36$. Their difference is $1/576$ on each round. Every reserve collects at most the mean bid of the stationary constrained optimizer. This proves feasibility against adaptive reserves and attainment in the specified i.i.d. market.
+\end{proof}
+
+\section{Smallest separations for external regret}
+\begin{theorem}\label{thm:sep}
+Two bids and two deterministic rounds suffice for both strictly negative external pseudo-regret and revenue strictly above Myerson. With no overbidding the smallest possible bid alphabet has three elements and two rounds still suffice. The witnesses have absolutely continuous priors, nondecreasing bidding rules, and decreasing reserves.
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Per-round averages on the two deterministic witness paths. Static utility uses the same fixed rule against both reserves. Excess is average revenue less $M$.}
+\label{tab:gaps}
+\begin{tabular}{lrrrrr}
+\toprule
+Bid alphabet & Static utility & Played utility & Regret & Revenue & Excess\\
+\midrule
+Two bids & $1235/6144$ & $41/192$ & $-77/6144$ & $9/64$ & $1/64$\\
+Three, no overbidding & $5/32$ & $31/192$ & $-1/192$ & $25/96$ & $1/96$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Binary witness.}
+Take $b=9/32$ and bids $0,b$. Define $S(v)=1-F(v)$ by affine interpolation through the points
+\[
+ (0,1),\quad(1/8,1),\quad(1/6,2/3),\quad(1/3,1/3),\quad(1,0).
+\]
+This nonincreasing continuous tail defines an absolutely continuous prior. The plateau gives $vS(v)\le1/8$. On the three remaining intervals the tails are $2-8v$, $1-2v$ and $(1-v)/2$, respectively. Subtracting $vS(v)$ from $1/8$ gives, in order,
+\[
+ 8(v-1/8)^2,\qquad 2(v-1/4)^2,\qquad (v-1/2)^2/2.
+\]
+Thus $M=1/8$. Use reserves $(b,0)$ and constant bidding rules $(b,0)$ in that order, scheduled before observing either reserve. The first rule overbids on a positive mass of values.
+
+The bidder always wins with average utility $\E V-b/2$. A comparator's typewise average payoff is at most $\max\{v/2,v-b\}$, attained by bidding $b$ above $2b$. Its expectation is $\E V-\E\min(V,2b)/2$. For a reproducible integration, the trapezoid areas below $1/3$ sum to $1/8+5/144+1/12=35/144$. For $1/3\le x\le1$ the remaining area up to $x$ equals $(x-1/3)(1/3+(1-x)/2)/2$. In particular
+\[
+ \E V=17/48,\qquad \E\min(V,2b)=\int_0^{9/16} S(v)\,dv=941/3072.
+\]
+Consequently the static-minus-played difference is $(b-941/3072)/2=-77/6144$ and the revenue excess is $b/2-M=1/64$.
+
+\paragraph{Other benchmarks on the same path.}
+If a seller commits to use reserve $b$ with probability $\pi>0$, the buyer compares $(1-\pi)v$ with $v-b$ and bids $b$ above $b/\pi$. Indifferent types have zero mass. Extending $S$ by zero beyond one, the revenue is $bS(b/\pi)\le bS(b)$, with equality at $\pi=1$. At $\pi=0$ the best reply bids zero. Thus the seller's favorable-tie Stackelberg value on the grid, the unrestricted monopoly benchmark, and the played average revenue satisfy
+\[
+ bS(b)=63/512 < M=64/512 < b/2=72/512 .
+\]
+Swap regret permits one fixed remapping from each played bidding rule to a replacement rule. The two distinct constant rules can therefore be replaced independently by best replies to their respective reserves. Only the high-reserve round changes utility, by avoiding negative surplus at $v<b$. The swap regret per round is
+\[
+ \frac{\E(b-V)_+}{2}=\frac{b-\int_0^b S(v)\,dv}{2}=179/6144.
+\]
+For the true-quantile feedback of Section~\ref{sec:cap}, both rounds give $g=(0,-b)$: on the first round all mass is on $b$, and on the second round the reserve is zero. Both use $Q(0)=0$. The zero comparator earns zero linear reward, and the played rewards are $-b,0$, giving linearized regret $9/64$ per round.
+
+\paragraph{Necessity and a conservative witness.}
+For bids $0,b$ and any rule $s(v)\le v$, the payment satisfies
+\[
+ s(v)\ind_{\{s(v)\ge h\}}\le b\ind_{\{v\ge b\}}.
+\]
+Even conditional on past play the expected payment is bounded by $b(1-F(b))\le M$. The only one-bid grid contains zero. In a single round under a simultaneous reserve, every played rule earns at most the best static utility in expectation. Independent randomization over rules preserves this bound. Hence strict negative regret requires at least two rounds.
+
+For sufficiency without overbidding, take uniform values and bids $0,1/4,1/2$. First set the reserve to $1/2$ and bid $1/2$ above $1/2$, zero elsewhere. Next set the reserve to $1/4$ and use the three bids with cutoffs $1/4,2/3$, assigning the lower bid at equality. Both maps satisfy $s(v)\le v$. On the first round the utility and payment are $1/8,1/4$. On the second they are
+\[
+ \int_{1/4}^{2/3}(v-1/4)\,dv+\int_{2/3}^1(v-1/2)\,dv=19/96,
+ \qquad (2/3-1/4)/4+(1-2/3)/2=13/48.
+\]
+The optimal fixed comparator takes the upper envelope of $0,(v-1/4)/2,v-1/2$, switching at $1/4$ and $3/4$. Its expected utility is $5/32$ per round. Subtracting the played average gives $-1/192$, and the played average revenue exceeds $1/4$ by $1/96$, as in Table~\ref{tab:gaps}. This completes the proof of Theorem~\ref{thm:sep}.
+
+\begin{corollary}[Embedding the witnesses in no-regret play]\label{cor:restart}
+For each displayed prior and grid there is a bidder with $\Reg_T\le O(\sqrt{T\log((K+1)(T+1))})$ against every seller. It realizes the corresponding gaps on every even horizon of the alternating reserve sequence. For the conservative witness, at any prescribed even horizon the same gaps can also be attained with one block of high reserves followed by one equally long block of low reserves.
+\end{corollary}
+\begin{proof}
+Follow the witness schedule until observing the first reserve differing from the schedule. Restart the bidder of Theorem~\ref{thm:main} with empty history on the next round. On each complete matching pair the sum of the comparator's integrated utilities is at most the static optimum for that pair, below the played sum. This inequality holds for all fixed maps on each matching history. Before the restart there is at most one unmatched round of a matching prefix and one mismatch round, each with comparator gain at most two. For a fixed terminal horizon, condition on the restart time and its history. The remaining length is then known, future values have law $F$ independently, and Theorem~\ref{thm:main} bounds the remaining expected gain. On the displayed sequence the scheduled play lasts throughout.
+
+For blocks, every matching prefix consists of equal numbers of high and low rounds together with extra high rounds. The high rule is a best response on the conservative witness. Pairing high and low rounds in the utility sum therefore gives a nonpositive gain on every matching prefix. For an infinite extension of this prescribed schedule the bidder can restart immediately after the two blocks. The same bounds apply.
+\end{proof}
+
+\section{Verification and scope}
+The accompanying Python verifier integrates affine bid payoffs against the constant densities on each interval of the prior. It computes the static and penalized envelopes by enumerating all line intersections, testing the maximizing line at both ends of each subinterval, and integrating. It also tests the quantile inequalities at 45 simplex points per prior, wealth on all prefixes of a depth-five reserve tree, and the geometric waiting identities at 936 parameter choices. The Lean development proves the rational frontier identities symbolically, evaluates the finite witnesses, and proves the two-bid payment bound pointwise and for arbitrary finite nonnegative rational weights. The all-horizon and adaptive-seller quantifiers follow from the probabilistic proof in Section~\ref{sec:cap}. The optimal logarithmic dependence of regret under the exact cap, and exact caps with several unknown value distributions, remain open here.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
