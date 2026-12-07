@@ -4,7 +4,7 @@ Yuanhongde Wang · [ORCID 0009-0002-0915-1481](https://orcid.org/0009-0002-0915-
 
 Preprint · cs.GT · 7 December 2026
 
-![Zenodo DOI pending](https://img.shields.io/badge/Zenodo_DOI-pending-lightgrey)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24940178.svg)](https://doi.org/10.5281/zenodo.24940178)
 
 In a repeated first-price auction with an unknown absolutely continuous value distribution and full reserve feedback, one conservative bidder caps expected cumulative payments at $T\,\mathrm{Myer}(F)$ at every deterministic horizon. The bidder's external pseudo-regret is $O(\sqrt{T\log((K+1)(T+1))})$ on a grid of $K+1$ bids. The revenue coefficient of one is sharp. This is a follow-up to the EC 2026 paper by Yang Cai, Haipeng Luo, Chen-Yu Wei, and Weiqiang Zheng. [Read the preprint](paper/main.pdf) · [Source paper, arXiv v2](https://arxiv.org/abs/2602.12253v2)
 
